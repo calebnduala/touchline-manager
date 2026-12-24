@@ -88,6 +88,14 @@ The application calculates:
 - League points.
 - Win percentage.
 
+### 4.6 Individual Player Statistics
+Users can:
+- View appearances, goals, assists, yellow cards and red cards for each player.
+- Edit each player's statistics.
+- View a goalscorer ranking ordered by goals scored.
+
+Player statistics are maintained manually and are not calculated from match results. All values must be non-negative whole numbers from 0 to 9999.
+
 ## 5. Business Rules
 
 - A win gives 3 points.
@@ -97,6 +105,7 @@ The application calculates:
 - If there are no matches, win percentage is 0%.
 - Shirt numbers must be unique and between 1 and 99.
 - Player goals and match scores cannot be negative.
+- Player appearances, goals, assists and card totals must be whole numbers from 0 to 9999.
 - A valid lineup must follow the lineup rules described above.
 
 ## 6. Input Validation
@@ -117,6 +126,7 @@ The application must:
 - Data must remain available after refreshing the browser.
 - Sample data may be added on the first visit.
 - Existing user data must never be overwritten by sample data.
+- Store individual player statistics with their player records in the `players` key. Existing players without statistics display zero until their statistics are edited.
 
 ## 8. Security and Reliability
 
@@ -130,6 +140,7 @@ The application must:
 The application must be tested for:
 - Adding, editing and deleting players.
 - Adding, editing and deleting matches.
+- Viewing, editing and ranking individual player statistics.
 - Correct statistics calculations.
 - Correct lineup validation.
 - Invalid and empty inputs.

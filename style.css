@@ -1,0 +1,574 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #101713;
+    color: #ffffff;
+    min-height: 100vh;
+}
+
+header {
+    background-color: #18251d;
+    padding: 25px 40px;
+    border-bottom: 2px solid #35c46a;
+}
+
+header h1 {
+    color: #35c46a;
+    font-size: 28px;
+}
+
+header p {
+    color: #aab8ae;
+    margin-top: 5px;
+}
+
+main {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 25px;
+}
+
+.welcome {
+    margin-bottom: 35px;
+}
+
+.welcome h2 {
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #aab8ae;
+}
+
+.dashboard h2 {
+    margin-bottom: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+}
+
+.stat-card {
+    background-color: #1b2921;
+    border: 1px solid #2d4033;
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.stat-card h3 {
+    color: #aab8ae;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.stat-card p {
+    color: #35c46a;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+@media (max-width: 700px) {
+    header {
+        padding: 20px;
+    }
+
+    main {
+        margin-top: 25px;
+    }
+}
+
+.matches {
+    margin-top: 40px;
+}
+
+.matches h2 {
+    margin-bottom: 20px;
+}
+
+#match-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+#match-form input {
+    flex: 1;
+    min-width: 150px;
+    padding: 13px;
+    border-radius: 8px;
+    border: 1px solid #2d4033;
+    background-color: #1b2921;
+    color: white;
+}
+
+#match-form button {
+    padding: 13px 22px;
+    background-color: #35c46a;
+    color: #101713;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#match-form button:hover {
+    background-color: #28a956;
+}
+
+#match-message {
+    color: #ff8b80;
+    margin-bottom: 12px;
+}
+
+#match-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+}
+
+.match-card {
+    background-color: #1b2921;
+    border: 1px solid #2d4033;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.match-card h3 {
+    color: #35c46a;
+    margin-bottom: 8px;
+}
+
+.match-card p {
+    color: #aab8ae;
+    margin-top: 5px;
+}
+
+.match-card .match-result {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.squad {
+    margin-top: 40px;
+}
+
+.squad h2 {
+    margin-bottom: 20px;
+}
+
+#player-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+#player-form input,
+#player-form select {
+    flex: 1;
+    min-width: 150px;
+    padding: 13px;
+    border-radius: 8px;
+    border: 1px solid #2d4033;
+    background-color: #1b2921;
+    color: white;
+}
+
+#player-form button {
+    padding: 13px 22px;
+    background-color: #35c46a;
+    color: #101713;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#player-form button:hover {
+    background-color: #28a956;
+}
+
+#player-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.player-card {
+    background-color: #1b2921;
+    border: 1px solid #2d4033;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.player-card h3 {
+    color: #35c46a;
+    margin-bottom: 8px;
+}
+
+.player-card p {
+    color: #aab8ae;
+}
+.delete-button {
+    margin-top: 15px;
+    padding: 9px 14px;
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.delete-button:hover {
+    background-color: #c0392b;
+}
+
+.edit-button {
+    margin-top: 15px;
+    margin-right: 8px;
+    padding: 9px 14px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.edit-button:hover {
+    background-color: #2980b9;
+}
+
+.player-statistics {
+    margin-top: 40px;
+}
+
+.player-statistics h2 {
+    margin-bottom: 20px;
+}
+
+.top-goalscorers {
+    margin-bottom: 22px;
+    padding: 18px 20px;
+    border: 1px solid #2d4033;
+    border-radius: 8px;
+    background-color: #1b2921;
+}
+
+.top-goalscorers h3 {
+    margin-bottom: 12px;
+    color: #35c46a;
+}
+
+#top-goalscorers-list {
+    display: grid;
+    gap: 8px;
+    padding-left: 24px;
+}
+
+#top-goalscorers-list li {
+    padding-left: 4px;
+    color: #aab8ae;
+}
+
+.goalscorer-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 16px;
+}
+
+.goalscorer-name {
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.goalscorer-total {
+    color: #35c46a;
+    font-weight: bold;
+}
+
+#player-stats-message {
+    min-height: 1.4em;
+    margin-bottom: 12px;
+    color: #ff8b80;
+}
+
+.player-stat-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+}
+
+.player-stat-card {
+    padding: 18px;
+    border: 1px solid #2d4033;
+    border-radius: 8px;
+    background-color: #1b2921;
+}
+
+.player-stat-card h3 {
+    margin-bottom: 5px;
+    color: #35c46a;
+}
+
+.player-stat-details {
+    margin-bottom: 14px;
+    color: #aab8ae;
+}
+
+.player-stat-values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    gap: 10px;
+}
+
+.player-stat-value {
+    min-width: 0;
+    padding: 9px;
+    border-radius: 6px;
+    background-color: #142019;
+}
+
+.player-stat-value span {
+    display: block;
+    color: #aab8ae;
+    font-size: 0.78rem;
+}
+
+.player-stat-value strong {
+    display: block;
+    margin-top: 4px;
+    color: #ffffff;
+    font-size: 1.15rem;
+}
+
+.stats-edit-button,
+.stats-save-button,
+.stats-cancel-button {
+    margin-top: 14px;
+    padding: 9px 14px;
+    border: 1px solid #35c46a;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.stats-edit-button,
+.stats-save-button {
+    background-color: #35c46a;
+    color: #101713;
+}
+
+.stats-edit-button:hover,
+.stats-save-button:hover {
+    background-color: #28a956;
+}
+
+.stats-cancel-button {
+    margin-left: 8px;
+    background-color: transparent;
+    color: #ffffff;
+}
+
+.player-stat-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+}
+
+.player-stat-form label {
+    display: grid;
+    gap: 5px;
+    color: #aab8ae;
+    font-size: 0.85rem;
+}
+
+.player-stat-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 9px;
+    border: 1px solid #2d4033;
+    border-radius: 6px;
+    background-color: #101713;
+    color: #ffffff;
+}
+
+.player-stat-form .stats-form-actions {
+    grid-column: 1 / -1;
+}
+
+.lineup-section {
+    margin-top: 40px;
+}
+
+.lineup-section h2 {
+    margin-bottom: 20px;
+}
+
+.lineup-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.lineup-controls label {
+    color: #aab8ae;
+    font-weight: bold;
+}
+
+.lineup-controls select,
+.lineup-player-select {
+    padding: 10px 12px;
+    border: 1px solid #2d4033;
+    border-radius: 6px;
+    background-color: #1b2921;
+    color: #ffffff;
+}
+
+#lineup-status {
+    margin-bottom: 8px;
+    color: #35c46a;
+    font-weight: bold;
+}
+
+#lineup-message {
+    min-height: 1.4em;
+    margin-bottom: 10px;
+    color: #ff8b80;
+}
+
+.football-pitch {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 12px;
+    width: 100%;
+    min-height: 650px;
+    padding: 22px 12px;
+    overflow: hidden;
+    border: 3px solid #d5e7d8;
+    border-radius: 8px;
+    background: repeating-linear-gradient(
+        90deg,
+        #1d603b 0,
+        #1d603b 12.5%,
+        #246b43 12.5%,
+        #246b43 25%
+    );
+}
+
+.football-pitch::before {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    right: 0;
+    left: 0;
+    border-top: 2px solid rgb(231 245 233 / 75%);
+    content: "";
+}
+
+.football-pitch::after {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: 110px;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 2px solid rgb(231 245 233 / 75%);
+    border-radius: 50%;
+    content: "";
+}
+
+.pitch-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+}
+
+.pitch-slot {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    max-width: 150px;
+    text-align: center;
+}
+
+.pitch-position-label {
+    color: #e8f4eb;
+    font-size: 0.72rem;
+    font-weight: bold;
+    text-shadow: 0 1px 2px #102518;
+}
+
+.pitch-player-name {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: bold;
+    text-shadow: 0 1px 2px #102518;
+}
+
+.pitch-shirt-number {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid #f3fff5;
+    border-radius: 50%;
+    background-color: #101713;
+    color: #35c46a;
+    font-weight: bold;
+}
+
+.lineup-player-select {
+    width: 100%;
+    min-width: 0;
+    padding: 7px 4px;
+    font-size: 0.75rem;
+}
+
+@media (max-width: 500px) {
+    .football-pitch {
+        min-height: 560px;
+        gap: 8px;
+        padding: 16px 6px;
+    }
+
+    .pitch-line {
+        gap: 2px;
+    }
+
+    .pitch-position-label {
+        font-size: 0.62rem;
+    }
+
+    .pitch-player-name {
+        font-size: 0.68rem;
+    }
+
+    .lineup-player-select {
+        padding: 6px 1px;
+        font-size: 0.65rem;
+    }
+}

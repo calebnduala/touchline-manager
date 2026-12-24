@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Touchline Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Touchline FC</h1>
+        <p>Football Management Dashboard</p>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <h2>Welcome to Touchline Manager</h2>
+            <p>Manage your squad, matches and tactics in one place.</p>
+        </section>
+
+        <section class="dashboard">
+            <h2>Dashboard</h2>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Players</h3>
+                    <p id="player-count">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Matches Played</h3>
+                    <p id="matches-played">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Wins</h3>
+                    <p id="wins">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Draws</h3>
+                    <p id="draws">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Losses</h3>
+                    <p id="losses">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Goals Scored</h3>
+                    <p id="goals-scored">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Goals Conceded</h3>
+                    <p id="goals-conceded">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>League Points</h3>
+                    <p id="league-points">0</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>Win Rate</h3>
+                    <p id="win-percentage">0%</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="matches">
+            <h2>Matches</h2>
+
+            <form id="match-form">
+                <input type="text" id="opponent-name" placeholder="Opponent name" required maxlength="40">
+                <input type="date" id="match-date" required>
+                <input type="number" id="goals-scored-input" placeholder="Goals scored" min="0" max="9999" step="1" required>
+                <input type="number" id="goals-conceded-input" placeholder="Goals conceded" min="0" max="9999" step="1" required>
+                <button type="submit">Add Match</button>
+            </form>
+
+            <p id="match-message" role="alert" aria-live="polite"></p>
+            <div id="match-list">
+                <p>No matches added yet.</p>
+            </div>
+        </section>
+
+<section class="squad">
+    <h2>Squad Management</h2>
+
+    <form id="player-form">
+        <input type="text" id="player-name" placeholder="Player name" required maxlength="40">
+
+        <input type="number" id="player-number" placeholder="Shirt number" min="1" max="99" required>
+
+        <select id="player-position" required>
+            <option value="">Select position</option>
+            <option value="GK">Goalkeeper</option>
+            <option value="DEF">Defender</option>
+            <option value="MID">Midfielder</option>
+            <option value="FWD">Forward</option>
+        </select>
+
+        <button type="submit">Add Player</button>
+    </form>
+
+    <div id="player-list">
+        <p>No players added yet.</p>
+    </div>
+</section>
+
+        <section class="player-statistics">
+            <h2>Individual Player Statistics</h2>
+
+            <div class="top-goalscorers">
+                <h3>Top Goalscorers</h3>
+                <ol id="top-goalscorers-list">
+                    <li>No players in the squad yet.</li>
+                </ol>
+            </div>
+
+            <p id="player-stats-message" role="alert" aria-live="polite"></p>
+            <div id="player-stat-list" class="player-stat-list">
+                <p>No players in the squad yet.</p>
+            </div>
+        </section>
+
+        <section class="lineup-section">
+            <h2>Formation &amp; Lineup</h2>
+
+            <div class="lineup-controls">
+                <label for="formation-select">Formation</label>
+                <select id="formation-select">
+                    <option value="4-3-3">4-3-3</option>
+                    <option value="4-4-2">4-4-2</option>
+                    <option value="4-2-3-1">4-2-3-1</option>
+                </select>
+            </div>
+
+            <p id="lineup-status" role="status" aria-live="polite"></p>
+            <p id="lineup-message" role="alert" aria-live="assertive"></p>
+            <div id="football-pitch" class="football-pitch" aria-label="Football pitch lineup"></div>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
