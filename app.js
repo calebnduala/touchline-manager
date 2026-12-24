@@ -1,37 +1,6 @@
 
 let players = JSON.parse(localStorage.getItem("players")) || [];
-
-function isValidMatchDate(date) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-        return false;
-    }
-
-    const parsedDate = new Date(`${date}T00:00:00Z`);
-    if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
-        return false;
-    }
-
-    const today = new Date();
-    const todayString = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-    return date <= todayString;
-}
-
-function isValidStoredMatch(match) {
-    return match &&
-        typeof match.id === "string" &&
-        typeof match.opponent === "string" &&
-        match.opponent.trim().length > 0 &&
-        match.opponent.length <= 40 &&
-        isValidMatchDate(match.date) &&
-        Number.isInteger(match.scored) &&
-        match.scored >= 0 &&
-        match.scored <= 9999 &&
-        Number.isInteger(match.conceded) &&
-        match.conceded >= 0 &&
-        match.conceded <= 9999 &&
-        typeof match.createdAt === "string" &&
-        !Number.isNaN(Date.parse(match.createdAt));
-}
+const businessLogic = globalThis.TouchlineBusinessLogic;
 
 let matches = [];
 let matchStorageError = false;
@@ -40,7 +9,7 @@ try {
     const savedMatches = localStorage.getItem("matches");
     if (savedMatches !== null) {
         const parsedMatches = JSON.parse(savedMatches);
-        if (!Array.isArray(parsedMatches) || !parsedMatches.every(isValidStoredMatch)) {
+        if (!Array.isArray(parsedMatches) || !parsedMatches.every(businessLogic.isValidStoredMatch)) {
             throw new Error("Saved match data is invalid.");
         }
         matches = parsedMatches;
@@ -72,56 +41,7 @@ const playerStatisticFields = [
 
 let editingPlayerStatisticsId = null;
 
-const formations = {
-    "4-3-3": [
-        { label: "Forwards", category: "FWD", slots: ["FWD-1", "FWD-2", "FWD-3"] },
-        { label: "Midfield", category: "MID", slots: ["MID-1", "MID-2", "MID-3"] },
-        { label: "Defence", category: "DEF", slots: ["DEF-1", "DEF-2", "DEF-3", "DEF-4"] },
-        { label: "Goalkeeper", category: "GK", slots: ["GK-1"] }
-    ],
-    "4-4-2": [
-        { label: "Forwards", category: "FWD", slots: ["FWD-1", "FWD-2"] },
-        { label: "Midfield", category: "MID", slots: ["MID-1", "MID-2", "MID-3", "MID-4"] },
-        { label: "Defence", category: "DEF", slots: ["DEF-1", "DEF-2", "DEF-3", "DEF-4"] },
-        { label: "Goalkeeper", category: "GK", slots: ["GK-1"] }
-    ],
-    "4-2-3-1": [
-        { label: "Forward", category: "FWD", slots: ["FWD-1"] },
-        { label: "Attacking Midfield", category: "MID", slots: ["MID-3", "MID-4", "MID-5"] },
-        { label: "Defensive Midfield", category: "MID", slots: ["MID-1", "MID-2"] },
-        { label: "Defence", category: "DEF", slots: ["DEF-1", "DEF-2", "DEF-3", "DEF-4"] },
-        { label: "Goalkeeper", category: "GK", slots: ["GK-1"] }
-    ]
-};
-
-function getFormationSlots(formation) {
-    return formations[formation].flatMap(line => line.slots.map((id, index) => ({
-        id: id,
-        category: line.category,
-        label: `${line.label} ${index + 1}`
-    })));
-}
-
-function isValidStoredLineup(savedLineup) {
-    if (!savedLineup || !formations[savedLineup.formation] ||
-        !savedLineup.assignments || typeof savedLineup.assignments !== "object" ||
-        Array.isArray(savedLineup.assignments)) {
-        return false;
-    }
-
-    const slots = getFormationSlots(savedLineup.formation);
-    const assignedPlayerIds = [];
-
-    return Object.entries(savedLineup.assignments).every(([slotId, playerId]) => {
-        const slot = slots.find(currentSlot => currentSlot.id === slotId);
-        const player = players.find(currentPlayer => currentPlayer.id === playerId);
-        if (!slot || typeof playerId !== "string" || !player || player.position !== slot.category || assignedPlayerIds.includes(playerId)) {
-            return false;
-        }
-        assignedPlayerIds.push(playerId);
-        return true;
-    });
-}
+const formations = businessLogic.formations;
 
 let lineup = { formation: "4-3-3", assignments: {} };
 let lineupStorageError = false;
@@ -130,7 +50,7 @@ try {
     const savedLineup = localStorage.getItem("lineup");
     if (savedLineup !== null) {
         const parsedLineup = JSON.parse(savedLineup);
-        if (!isValidStoredLineup(parsedLineup)) {
+        if (!parsedLineup || !businessLogic.validateLineupAssignments(parsedLineup.formation, parsedLineup.assignments, players)) {
             throw new Error("Saved lineup data is invalid.");
         }
         lineup = parsedLineup;
@@ -152,17 +72,7 @@ function saveLineup(updatedLineup) {
 }
 
 function isLineupValid() {
-    const slots = getFormationSlots(lineup.formation);
-    const assignedPlayerIds = Object.values(lineup.assignments);
-
-    return slots.length === 11 &&
-        assignedPlayerIds.length === 11 &&
-        new Set(assignedPlayerIds).size === 11 &&
-        slots.every(slot => {
-            const player = players.find(currentPlayer => currentPlayer.id === lineup.assignments[slot.id]);
-            return player && player.position === slot.category;
-        }) &&
-        slots.filter(slot => slot.category === "GK" && lineup.assignments[slot.id]).length === 1;
+    return businessLogic.isLineupComplete(lineup.formation, lineup.assignments, players);
 }
 
 function renderLineup(keepMessage = false) {
@@ -179,7 +89,7 @@ function renderLineup(keepMessage = false) {
     if (!keepMessage) {
         lineupMessage.textContent = "";
     }
-    const slots = getFormationSlots(lineup.formation);
+    const slots = businessLogic.getFormationSlots(lineup.formation);
     const assignedCount = Object.keys(lineup.assignments).length;
     lineupStatus.textContent = isLineupValid()
         ? `Valid lineup: ${assignedCount} of 11 positions filled.`
@@ -278,8 +188,8 @@ function removePlayerFromLineup(playerId) {
 
 formationSelect.addEventListener("change", function() {
     const newFormation = formationSelect.value;
-    const oldSlots = getFormationSlots(lineup.formation);
-    const newSlots = getFormationSlots(newFormation);
+    const oldSlots = businessLogic.getFormationSlots(lineup.formation);
+    const newSlots = businessLogic.getFormationSlots(newFormation);
     const assignedByCategory = { GK: [], DEF: [], MID: [], FWD: [] };
 
     oldSlots.forEach(slot => {
@@ -317,29 +227,15 @@ function updateDashboard() {
         return;
     }
 
-    document.getElementById("matches-played").textContent = matches.length;
-
-    const wins = matches.filter(match => match.scored > match.conceded).length;
-    document.getElementById("wins").textContent = wins;
-
-    const draws = matches.filter(match => match.scored === match.conceded).length;
-    document.getElementById("draws").textContent = draws;
-
-    const losses = matches.filter(match => match.scored < match.conceded).length;
-    document.getElementById("losses").textContent = losses;
-
-    const goalsScored = matches.reduce((total, match) => {
-        return total + match.scored;
-    }, 0);
-
-    document.getElementById("goals-scored").textContent = goalsScored;
-
-    const goalsConceded = matches.reduce((total, match) => total + match.conceded, 0);
-    document.getElementById("goals-conceded").textContent = goalsConceded;
-
-    document.getElementById("league-points").textContent = wins * 3 + draws;
-    const winPercentage = matches.length === 0 ? 0 : (wins / matches.length) * 100;
-    document.getElementById("win-percentage").textContent = `${winPercentage.toFixed(1)}%`;
+    const statistics = businessLogic.calculateTeamStatistics(matches);
+    document.getElementById("matches-played").textContent = statistics.matchesPlayed;
+    document.getElementById("wins").textContent = statistics.wins;
+    document.getElementById("draws").textContent = statistics.draws;
+    document.getElementById("losses").textContent = statistics.losses;
+    document.getElementById("goals-scored").textContent = statistics.goalsScored;
+    document.getElementById("goals-conceded").textContent = statistics.goalsConceded;
+    document.getElementById("league-points").textContent = statistics.leaguePoints;
+    document.getElementById("win-percentage").textContent = `${statistics.winPercentage.toFixed(1)}%`;
 }
 
 function displayMatches() {
@@ -381,7 +277,7 @@ function displayMatches() {
 
         const result = document.createElement("p");
         result.className = "match-result";
-        result.textContent = match.scored > match.conceded ? "Win" : match.scored === match.conceded ? "Draw" : "Loss";
+        result.textContent = businessLogic.getMatchResult(match.scored, match.conceded);
 
         card.appendChild(opponent);
         card.appendChild(date);
@@ -422,7 +318,7 @@ editButton.addEventListener("click", function() {
     const newNumber = Number(prompt("Enter new shirt number:", player.number));
     const newPosition = prompt("Enter new position:", player.position);
 
-    if (!newName || !newName.trim() || !Number.isInteger(newNumber) || newNumber < 1 || newNumber > 99) {
+    if (!businessLogic.validatePlayerInput(newName, newNumber, players, player.id)) {
         alert("Invalid player information.");
         return;
     }
@@ -477,8 +373,7 @@ playerList.appendChild(card);
 }
 
 function getPlayerStatisticValue(player, statisticName) {
-    const value = player[statisticName];
-    return Number.isInteger(value) && value >= 0 && value <= 9999 ? value : 0;
+    return businessLogic.getPlayerStatisticValue(player, statisticName);
 }
 
 function displayIndividualPlayerStatistics() {
@@ -496,10 +391,7 @@ function displayIndividualPlayerStatistics() {
         return;
     }
 
-    const rankedPlayers = players.slice().sort((firstPlayer, secondPlayer) => {
-        return getPlayerStatisticValue(secondPlayer, "goals") - getPlayerStatisticValue(firstPlayer, "goals") ||
-            firstPlayer.name.localeCompare(secondPlayer.name);
-    });
+    const rankedPlayers = businessLogic.sortGoalscorers(players);
 
     rankedPlayers.forEach(player => {
         const rankingItem = document.createElement("li");
@@ -586,12 +478,12 @@ function displayIndividualPlayerStatistics() {
                 const updatedStatistics = {};
                 for (const field of playerStatisticFields) {
                     const input = form.elements.namedItem(field.key);
-                    const value = Number(input.value);
-                    if (input.value.trim() === "" || !Number.isInteger(value) || value < 0 || value > 9999) {
-                        playerStatsMessage.textContent = `${field.label} must be a whole number from 0 to 9999.`;
-                        return;
-                    }
-                    updatedStatistics[field.key] = value;
+                    updatedStatistics[field.key] = input.value.trim() === "" ? NaN : Number(input.value);
+                }
+
+                if (!businessLogic.validatePlayerStatistics(updatedStatistics)) {
+                    playerStatsMessage.textContent = "Each statistic must be a whole number from 0 to 9999.";
+                    return;
                 }
 
                 const updatedPlayers = players.map(currentPlayer => currentPlayer.id === player.id
@@ -656,13 +548,8 @@ playerForm.addEventListener("submit", function(event) {
     const number = Number(document.getElementById("player-number").value);
     const position = document.getElementById("player-position").value;
 
-    if (!name || number < 1 || number > 99 || !Number.isInteger(number)) {
-        alert("Please enter valid player information.");
-        return;
-    }
-
-    if (players.some(player => player.number === number)) {
-        alert("This shirt number is already taken.");
+    if (!businessLogic.validatePlayerInput(name, number, players)) {
+        alert("Please enter a valid player name and a unique shirt number from 1 to 99.");
         return;
     }
 
@@ -699,9 +586,8 @@ matchForm.addEventListener("submit", function(event) {
     const scored = Number(scoredValue);
     const conceded = Number(concededValue);
 
-    if (!opponent || opponent.length > 40 || !isValidMatchDate(date) ||
-        scoredValue.trim() === "" || !Number.isInteger(scored) || scored < 0 || scored > 9999 ||
-        concededValue.trim() === "" || !Number.isInteger(conceded) || conceded < 0 || conceded > 9999) {
+    if (!businessLogic.validateMatch({ opponent: opponent, date: date, scored: scored, conceded: conceded }) ||
+        scoredValue.trim() === "" || concededValue.trim() === "") {
         matchMessage.textContent = "Enter an opponent, a valid date that is not in the future, and whole-number scores from 0 to 9999.";
         return;
     }

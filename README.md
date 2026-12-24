@@ -24,6 +24,14 @@ Touchline Manager is a browser-based football club management dashboard for a fi
 2. Open the project folder.
 3. Open `index.html` in a modern web browser.
 
+## Running Tests
+
+Run the business-rule tests with Node.js:
+
+```bash
+node --test
+```
+
 ## Project Status
 
 Currently in development.
