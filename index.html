@@ -79,7 +79,8 @@
                 <input type="date" id="match-date" required>
                 <input type="number" id="goals-scored-input" placeholder="Goals scored" min="0" max="9999" step="1" required>
                 <input type="number" id="goals-conceded-input" placeholder="Goals conceded" min="0" max="9999" step="1" required>
-                <button type="submit">Add Match</button>
+                <button id="match-submit-button" type="submit">Add Match</button>
+                <button id="cancel-match-edit" class="edit-button" type="button" hidden>Cancel</button>
             </form>
 
             <p id="match-message" role="alert" aria-live="polite"></p>

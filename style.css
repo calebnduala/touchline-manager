@@ -158,6 +158,17 @@ main {
     font-weight: bold;
 }
 
+.match-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.match-card .match-actions .edit-button,
+.match-card .match-actions .delete-button {
+    margin: 12px 0 0;
+}
+
 .squad {
     margin-top: 40px;
 }

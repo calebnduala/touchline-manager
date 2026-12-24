@@ -88,6 +88,16 @@
             !Number.isNaN(Date.parse(match.createdAt));
     }
 
+    function updateMatch(matches, matchId, updatedFields) {
+        return matches.map(match => match.id === matchId
+            ? { ...match, ...updatedFields, id: match.id, createdAt: match.createdAt }
+            : match);
+    }
+
+    function deleteMatch(matches, matchId) {
+        return matches.filter(match => match.id !== matchId);
+    }
+
     function getMatchResult(scored, conceded) {
         if (scored > conceded) {
             return "Win";
@@ -177,6 +187,8 @@
         validatePlayerStatistics: validatePlayerStatistics,
         validateMatch: validateMatch,
         isValidStoredMatch: isValidStoredMatch,
+        updateMatch: updateMatch,
+        deleteMatch: deleteMatch,
         getMatchResult: getMatchResult,
         calculateTeamStatistics: calculateTeamStatistics,
         getFormationSlots: getFormationSlots,

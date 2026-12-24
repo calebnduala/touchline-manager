@@ -99,6 +99,76 @@ test("stored match validation works as an Array.every callback", () => {
     assert.equal(storedMatches.every(businessLogic.isValidStoredMatch), true);
 });
 
+test("match updates preserve ID and creation time and recalculate team statistics", () => {
+    const originalMatch = {
+        id: "match-1",
+        opponent: "United",
+        date: today,
+        scored: 1,
+        conceded: 0,
+        createdAt: "2026-12-20T12:00:00.000Z"
+    };
+    const originalMatches = [originalMatch];
+    const editedMatchData = {
+        opponent: "City",
+        date: today,
+        scored: 0,
+        conceded: 2,
+        id: "different-id",
+        createdAt: "2026-12-24T12:00:00.000Z"
+    };
+
+    assert.equal(businessLogic.validateMatch(editedMatchData, today), true);
+    const updatedMatches = businessLogic.updateMatch(originalMatches, "match-1", editedMatchData);
+
+    assert.deepEqual(originalMatches, [originalMatch]);
+    assert.deepEqual(updatedMatches, [{
+        id: "match-1",
+        opponent: "City",
+        date: today,
+        scored: 0,
+        conceded: 2,
+        createdAt: "2026-12-20T12:00:00.000Z"
+    }]);
+    assert.deepEqual(businessLogic.calculateTeamStatistics(updatedMatches), {
+        matchesPlayed: 1,
+        wins: 0,
+        draws: 0,
+        losses: 1,
+        goalsScored: 0,
+        goalsConceded: 2,
+        leaguePoints: 0,
+        winPercentage: 0
+    });
+    assert.equal(businessLogic.updateMatch(originalMatches, "missing-match", editedMatchData).length, 1);
+    assert.equal(businessLogic.validateMatch({ ...editedMatchData, scored: -1 }, today), false);
+    assert.equal(businessLogic.validateMatch({ ...editedMatchData, date: "2026-12-25" }, today), false);
+});
+
+test("deleting a match removes only that match and recalculates team statistics", () => {
+    const matches = [
+        { id: "win", scored: 2, conceded: 1 },
+        { id: "draw", scored: 1, conceded: 1 },
+        { id: "loss", scored: 0, conceded: 3 }
+    ];
+
+    const remainingMatches = businessLogic.deleteMatch(matches, "win");
+
+    assert.deepEqual(matches.map(match => match.id), ["win", "draw", "loss"]);
+    assert.deepEqual(remainingMatches.map(match => match.id), ["draw", "loss"]);
+    assert.deepEqual(businessLogic.calculateTeamStatistics(remainingMatches), {
+        matchesPlayed: 2,
+        wins: 0,
+        draws: 1,
+        losses: 1,
+        goalsScored: 1,
+        goalsConceded: 4,
+        leaguePoints: 1,
+        winPercentage: 0
+    });
+    assert.equal(businessLogic.deleteMatch(matches, "missing-match").length, matches.length);
+});
+
 test("player statistics accept zero and maximum values but reject invalid numbers", () => {
     assert.equal(businessLogic.validatePlayerStatistics({
         appearances: 0,

@@ -314,3 +314,12 @@ Every pitch slot has a defined position category. Players can only occupy slots 
 - Changing formation automatically removes player assignments that do not fit the new formation.
 - Assignments that still fit the new formation are kept.
 - The lineup validity is recalculated after changing formation.
+
+### 15.4 Match Editing and Deletion
+
+- Editing a match preserves its original unique ID and creation timestamp.
+- Match edits use the same opponent, date and score validation as match creation.
+- Match result and dashboard statistics are recalculated from the edited match data.
+- Cancelling an edit leaves the saved match unchanged.
+- Deleting a match requires confirmation and recalculates dashboard statistics after it is removed.
+- A match change is reflected in the interface only after its updated match list is successfully saved to localStorage.

@@ -23,6 +23,8 @@ const playerList = document.getElementById("player-list");
 const matchForm = document.getElementById("match-form");
 const matchList = document.getElementById("match-list");
 const matchMessage = document.getElementById("match-message");
+const matchSubmitButton = document.getElementById("match-submit-button");
+const cancelMatchEditButton = document.getElementById("cancel-match-edit");
 const formationSelect = document.getElementById("formation-select");
 const footballPitch = document.getElementById("football-pitch");
 const lineupStatus = document.getElementById("lineup-status");
@@ -40,6 +42,7 @@ const playerStatisticFields = [
 ];
 
 let editingPlayerStatisticsId = null;
+let editingMatchId = null;
 
 const formations = businessLogic.formations;
 
@@ -283,6 +286,59 @@ function displayMatches() {
         card.appendChild(date);
         card.appendChild(score);
         card.appendChild(result);
+
+        const actions = document.createElement("div");
+        actions.className = "match-actions";
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "edit-button";
+        editButton.textContent = "Edit Match";
+        editButton.addEventListener("click", function() {
+            editingMatchId = match.id;
+            document.getElementById("opponent-name").value = match.opponent;
+            document.getElementById("match-date").value = match.date;
+            document.getElementById("goals-scored-input").value = match.scored;
+            document.getElementById("goals-conceded-input").value = match.conceded;
+            matchSubmitButton.textContent = "Save Match";
+            cancelMatchEditButton.hidden = false;
+            matchMessage.textContent = "Editing match. Update its details and save, or cancel to keep the current result.";
+            document.getElementById("opponent-name").focus();
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "Delete Match";
+        deleteButton.addEventListener("click", function() {
+            if (!window.confirm(`Delete the match against ${match.opponent}?`)) {
+                return;
+            }
+
+            const updatedMatches = businessLogic.deleteMatch(matches, match.id);
+            if (updatedMatches.length === matches.length) {
+                matchMessage.textContent = "That match could not be found. Refresh the page and try again.";
+                return;
+            }
+
+            try {
+                localStorage.setItem("matches", JSON.stringify(updatedMatches));
+            } catch (error) {
+                matchMessage.textContent = "The match could not be deleted. Check your browser storage and try again.";
+                return;
+            }
+
+            matches = updatedMatches;
+            if (editingMatchId === match.id) {
+                cancelMatchEdit();
+            }
+            displayMatches();
+            updateDashboard();
+        });
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+        card.appendChild(actions);
         matchList.appendChild(card);
     });
 }
@@ -576,6 +632,16 @@ playerForm.addEventListener("submit", function(event) {
     playerForm.reset();
 });
 
+function cancelMatchEdit() {
+    editingMatchId = null;
+    matchForm.reset();
+    matchSubmitButton.textContent = "Add Match";
+    cancelMatchEditButton.hidden = true;
+    matchMessage.textContent = "";
+}
+
+cancelMatchEditButton.addEventListener("click", cancelMatchEdit);
+
 matchForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
@@ -592,25 +658,38 @@ matchForm.addEventListener("submit", function(event) {
         return;
     }
 
-    const newMatch = {
-        id: crypto.randomUUID(),
-        opponent: opponent,
-        date: date,
-        scored: scored,
-        conceded: conceded,
-        createdAt: new Date().toISOString()
-    };
-    const updatedMatches = [...matches, newMatch];
+    const updatedMatches = editingMatchId
+        ? businessLogic.updateMatch(matches, editingMatchId, {
+            opponent: opponent,
+            date: date,
+            scored: scored,
+            conceded: conceded
+        })
+        : [...matches, {
+            id: crypto.randomUUID(),
+            opponent: opponent,
+            date: date,
+            scored: scored,
+            conceded: conceded,
+            createdAt: new Date().toISOString()
+        }];
+
+    if (editingMatchId && !matches.some(match => match.id === editingMatchId)) {
+        matchMessage.textContent = "That match could not be found. Refresh the page and try again.";
+        return;
+    }
 
     try {
         localStorage.setItem("matches", JSON.stringify(updatedMatches));
     } catch (error) {
-        matchMessage.textContent = "The match could not be saved. Check your browser storage and try again.";
+        matchMessage.textContent = editingMatchId
+            ? "The match changes could not be saved. Check your browser storage and try again."
+            : "The match could not be saved. Check your browser storage and try again.";
         return;
     }
 
     matches = updatedMatches;
-    matchForm.reset();
+    cancelMatchEdit();
     displayMatches();
     updateDashboard();
 });
