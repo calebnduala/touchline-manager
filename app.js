@@ -1,25 +1,23 @@
 
-let players = JSON.parse(localStorage.getItem("players")) || [];
 const businessLogic = globalThis.TouchlineBusinessLogic;
-
-let matches = [];
-let matchStorageError = false;
-
+let browserStorage;
 try {
-    const savedMatches = localStorage.getItem("matches");
-    if (savedMatches !== null) {
-        const parsedMatches = JSON.parse(savedMatches);
-        if (!Array.isArray(parsedMatches) || !parsedMatches.every(businessLogic.isValidStoredMatch)) {
-            throw new Error("Saved match data is invalid.");
-        }
-        matches = parsedMatches;
-    }
+    browserStorage = globalThis.localStorage;
 } catch (error) {
-    matchStorageError = true;
+    browserStorage = null;
 }
+const storage = globalThis.TouchlineStorage.createService(browserStorage);
+const loadedStorage = storage.initialize();
+let players = loadedStorage.players;
+let matches = loadedStorage.matches;
+let matchStorageError = Boolean(loadedStorage.errors.matches);
+let playerStorageError = Boolean(loadedStorage.errors.players);
+let playerStorageMessage = loadedStorage.errors.players || "";
 
 const playerForm = document.getElementById("player-form");
 const playerList = document.getElementById("player-list");
+const playerStorageMessageElement = document.getElementById("player-storage-message");
+const storageMessage = document.getElementById("storage-message");
 const matchForm = document.getElementById("match-form");
 const matchList = document.getElementById("match-list");
 const matchMessage = document.getElementById("match-message");
@@ -46,25 +44,22 @@ let editingMatchId = null;
 
 const formations = businessLogic.formations;
 
-let lineup = { formation: "4-3-3", assignments: {} };
-let lineupStorageError = false;
+let lineup = loadedStorage.lineup;
+let lineupStorageError = Boolean(loadedStorage.errors.lineup);
 
-try {
-    const savedLineup = localStorage.getItem("lineup");
-    if (savedLineup !== null) {
-        const parsedLineup = JSON.parse(savedLineup);
-        if (!parsedLineup || !businessLogic.validateLineupAssignments(parsedLineup.formation, parsedLineup.assignments, players)) {
-            throw new Error("Saved lineup data is invalid.");
-        }
-        lineup = parsedLineup;
-    }
-} catch (error) {
-    lineupStorageError = true;
-}
+storageMessage.textContent = loadedStorage.initializationError || "";
+playerStorageMessageElement.textContent = playerStorageMessage;
+playerForm.querySelectorAll("input, select, button").forEach(control => {
+    control.disabled = playerStorageError;
+});
 
 function saveLineup(updatedLineup) {
     try {
-        localStorage.setItem("lineup", JSON.stringify(updatedLineup));
+        const saveResult = storage.saveLineup(updatedLineup);
+        if (!saveResult.ok) {
+            lineupMessage.textContent = saveResult.error;
+            return false;
+        }
         lineup = updatedLineup;
         lineupMessage.textContent = "Lineup saved.";
         return true;
@@ -72,6 +67,24 @@ function saveLineup(updatedLineup) {
         lineupMessage.textContent = "The lineup could not be saved. Check your browser storage and try again.";
         return false;
     }
+}
+
+function savePlayerData(updatedPlayers) {
+    if (playerStorageError) {
+        return false;
+    }
+
+    const result = storage.savePlayers(updatedPlayers);
+    if (!result.ok) {
+        playerStorageMessage = result.error;
+        playerStorageMessageElement.textContent = result.error;
+        return false;
+    }
+
+    players = updatedPlayers;
+    playerStorageMessage = "";
+    playerStorageMessageElement.textContent = "";
+    return true;
 }
 
 function isLineupValid() {
@@ -321,10 +334,9 @@ function displayMatches() {
                 return;
             }
 
-            try {
-                localStorage.setItem("matches", JSON.stringify(updatedMatches));
-            } catch (error) {
-                matchMessage.textContent = "The match could not be deleted. Check your browser storage and try again.";
+            const saveResult = storage.saveMatches(updatedMatches);
+            if (!saveResult.ok) {
+                matchMessage.textContent = saveResult.error;
                 return;
             }
 
@@ -345,6 +357,13 @@ function displayMatches() {
 
 function displayPlayers() {
     playerList.textContent = "";
+
+    if (playerStorageError) {
+        const message = document.createElement("p");
+        message.textContent = "Player data is unavailable because the saved data could not be read.";
+        playerList.appendChild(message);
+        return;
+    }
 
     if (players.length === 0) {
         const message = document.createElement("p");
@@ -384,16 +403,20 @@ editButton.addEventListener("click", function() {
         return;
     }
 
-    if (newPosition !== player.position && !removePlayerFromLineup(player.id)) {
-        alert("The player's position was not changed because the saved lineup could not be updated.");
+    if (!["GK", "DEF", "MID", "FWD"].includes(newPosition)) {
+        alert("Choose GK, DEF, MID or FWD as the player's position.");
         return;
     }
 
-    player.name = newName.trim();
-    player.number = newNumber;
-    player.position = newPosition;
-
-    localStorage.setItem("players", JSON.stringify(players));
+    const updatedPlayers = players.map(currentPlayer => currentPlayer.id === player.id
+        ? { ...currentPlayer, name: newName.trim(), number: newNumber, position: newPosition }
+        : currentPlayer);
+    if (!savePlayerData(updatedPlayers)) {
+        return;
+    }
+    if (newPosition !== player.position && !removePlayerFromLineup(player.id)) {
+        alert("The player was updated, but the saved lineup could not be changed.");
+    }
 
     displayPlayers();
     updateDashboard();
@@ -408,14 +431,13 @@ deleteButton.textContent = "Remove Player";
 deleteButton.className = "delete-button";
 
 deleteButton.addEventListener("click", function() {
-    if (!removePlayerFromLineup(player.id)) {
-        alert("The player was not removed because the saved lineup could not be updated.");
+    const updatedPlayers = players.filter(currentPlayer => currentPlayer.id !== player.id);
+    if (!savePlayerData(updatedPlayers)) {
         return;
     }
-
-    players = players.filter(p => p.id !== player.id);
-
-    localStorage.setItem("players", JSON.stringify(players));
+    if (!removePlayerFromLineup(player.id)) {
+        alert("The player was removed, but the saved lineup could not be changed.");
+    }
 
     displayPlayers();
     updateDashboard();
@@ -435,6 +457,13 @@ function getPlayerStatisticValue(player, statisticName) {
 function displayIndividualPlayerStatistics() {
     topGoalscorersList.textContent = "";
     playerStatList.textContent = "";
+
+    if (playerStorageError) {
+        const rankingMessage = document.createElement("li");
+        rankingMessage.textContent = "Player statistics are unavailable because the saved player data could not be read.";
+        topGoalscorersList.appendChild(rankingMessage);
+        return;
+    }
 
     if (players.length === 0) {
         const rankingMessage = document.createElement("li");
@@ -513,6 +542,7 @@ function displayIndividualPlayerStatistics() {
             saveButton.type = "submit";
             saveButton.className = "stats-save-button";
             saveButton.textContent = "Save Statistics";
+            saveButton.disabled = playerStorageError;
 
             const cancelButton = document.createElement("button");
             cancelButton.type = "button";
@@ -546,10 +576,9 @@ function displayIndividualPlayerStatistics() {
                     ? { ...currentPlayer, ...updatedStatistics }
                     : currentPlayer);
 
-                try {
-                    localStorage.setItem("players", JSON.stringify(updatedPlayers));
-                } catch (error) {
-                    playerStatsMessage.textContent = "Statistics could not be saved. Check your browser storage and try again.";
+                const saveResult = storage.savePlayers(updatedPlayers);
+                if (!saveResult.ok) {
+                    playerStatsMessage.textContent = saveResult.error;
                     return;
                 }
 
@@ -583,6 +612,7 @@ function displayIndividualPlayerStatistics() {
             editButton.type = "button";
             editButton.className = "stats-edit-button";
             editButton.textContent = "Edit Statistics";
+            editButton.disabled = playerStorageError;
             editButton.addEventListener("click", function() {
                 editingPlayerStatisticsId = player.id;
                 playerStatsMessage.textContent = "";
@@ -621,8 +651,9 @@ playerForm.addEventListener("submit", function(event) {
         redCards: 0
     };
 
-    players.push(player);
-    localStorage.setItem("players", JSON.stringify(players));
+    if (!savePlayerData([...players, player])) {
+        return;
+    }
 
     displayPlayers();
     updateDashboard();
@@ -679,12 +710,9 @@ matchForm.addEventListener("submit", function(event) {
         return;
     }
 
-    try {
-        localStorage.setItem("matches", JSON.stringify(updatedMatches));
-    } catch (error) {
-        matchMessage.textContent = editingMatchId
-            ? "The match changes could not be saved. Check your browser storage and try again."
-            : "The match could not be saved. Check your browser storage and try again.";
+    const saveResult = storage.saveMatches(updatedMatches);
+    if (!saveResult.ok) {
+        matchMessage.textContent = saveResult.error;
         return;
     }
 

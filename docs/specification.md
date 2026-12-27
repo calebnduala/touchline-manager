@@ -124,8 +124,14 @@ The application must:
 
 - Use localStorage to save players, matches, formations and lineups.
 - Data must remain available after refreshing the browser.
-- Sample data may be added on the first visit.
+- On a confirmed first visit, load fictional sample players and matches.
 - Existing user data must never be overwritten by sample data.
+- Do not treat invalid or corrupted localStorage data as a first visit.
+- Validate stored data before using it. Show a clear error and preserve stored values when parsing or validation fails.
+- Do not automatically delete, repair or overwrite corrupted data.
+- If saving player data fails, show a clear error and do not update the in-memory player data.
+- Mark initialization complete only after all sample datasets have been saved successfully.
+- If sample initialization fails after any managed data has been written, do not retry seeding on a later visit while managed data remains present.
 - Store individual player statistics with their player records in the `players` key. Existing players without statistics display zero until their statistics are edited.
 
 ## 8. Security and Reliability
@@ -220,7 +226,12 @@ The following features are not included:
 - Use separate localStorage keys for players, matches and lineup data.
 - Missing data is treated as empty data.
 - Existing user data must not be overwritten by sample data.
-- If stored data is corrupted, show an error instead of silently deleting it.
+- Sample players and matches are loaded only when all managed data keys and the initialization marker are absent.
+- An initialization marker is written only after all sample datasets are saved successfully.
+- If stored data is corrupted or has an invalid structure, show an error and preserve it without automatic deletion, repair or replacement.
+- Corrupted data and storage read errors must never trigger first-visit seeding.
+- If a sample write fails after at least one managed key was written, later visits must not retry seeding while any managed key remains present.
+- If saving player data fails, display an error and leave in-memory player data unchanged.
 - If saving fails, show a clear error message.
 
 ### 13.7 Responsive Testing

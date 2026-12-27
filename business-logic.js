@@ -68,6 +68,23 @@
                 statistics[field] >= 0 && statistics[field] <= 9999);
     }
 
+    function validateStoredPlayer(player) {
+        return player !== null &&
+            typeof player === "object" &&
+            !Array.isArray(player) &&
+            typeof player.id === "string" &&
+            player.id.trim().length > 0 &&
+            typeof player.name === "string" &&
+            player.name.trim().length > 0 &&
+            player.name.trim().length <= 40 &&
+            Number.isInteger(player.number) &&
+            player.number >= 1 &&
+            player.number <= 99 &&
+            ["GK", "DEF", "MID", "FWD"].includes(player.position) &&
+            playerStatisticFields.every(field => player[field] === undefined ||
+                (Number.isInteger(player[field]) && player[field] >= 0 && player[field] <= 9999));
+    }
+
     function validateMatch(match, today = getTodayString()) {
         return match !== null &&
             typeof match === "object" &&
@@ -185,6 +202,7 @@
         isValidMatchDate: isValidMatchDate,
         validatePlayerInput: validatePlayerInput,
         validatePlayerStatistics: validatePlayerStatistics,
+        validateStoredPlayer: validateStoredPlayer,
         validateMatch: validateMatch,
         isValidStoredMatch: isValidStoredMatch,
         updateMatch: updateMatch,
