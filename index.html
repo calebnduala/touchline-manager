@@ -76,10 +76,22 @@
             <h2>Matches</h2>
 
             <form id="match-form">
-                <input type="text" id="opponent-name" placeholder="Opponent name" required maxlength="40">
-                <input type="date" id="match-date" required>
-                <input type="number" id="goals-scored-input" placeholder="Goals scored" min="0" max="9999" step="1" required>
-                <input type="number" id="goals-conceded-input" placeholder="Goals conceded" min="0" max="9999" step="1" required>
+                <div class="form-field">
+                    <label for="opponent-name">Opponent</label>
+                    <input type="text" id="opponent-name" placeholder="Opponent name" required maxlength="40">
+                </div>
+                <div class="form-field">
+                    <label for="match-date">Match date</label>
+                    <input type="date" id="match-date" required>
+                </div>
+                <div class="form-field">
+                    <label for="goals-scored-input">Goals scored</label>
+                    <input type="number" id="goals-scored-input" placeholder="Goals scored" min="0" max="9999" step="1" required>
+                </div>
+                <div class="form-field">
+                    <label for="goals-conceded-input">Goals conceded</label>
+                    <input type="number" id="goals-conceded-input" placeholder="Goals conceded" min="0" max="9999" step="1" required>
+                </div>
                 <button id="match-submit-button" type="submit">Add Match</button>
                 <button id="cancel-match-edit" class="edit-button" type="button" hidden>Cancel</button>
             </form>
@@ -96,17 +108,24 @@
     <p id="player-storage-message" role="alert" aria-live="assertive"></p>
 
     <form id="player-form">
-        <input type="text" id="player-name" placeholder="Player name" required maxlength="40">
-
-        <input type="number" id="player-number" placeholder="Shirt number" min="1" max="99" required>
-
-        <select id="player-position" required>
-            <option value="">Select position</option>
-            <option value="GK">Goalkeeper</option>
-            <option value="DEF">Defender</option>
-            <option value="MID">Midfielder</option>
-            <option value="FWD">Forward</option>
-        </select>
+        <div class="form-field">
+            <label for="player-name">Player name</label>
+            <input type="text" id="player-name" placeholder="Player name" required maxlength="40">
+        </div>
+        <div class="form-field">
+            <label for="player-number">Shirt number</label>
+            <input type="number" id="player-number" placeholder="Shirt number" min="1" max="99" required>
+        </div>
+        <div class="form-field">
+            <label for="player-position">Player position</label>
+            <select id="player-position" required>
+                <option value="">Select position</option>
+                <option value="GK">Goalkeeper</option>
+                <option value="DEF">Defender</option>
+                <option value="MID">Midfielder</option>
+                <option value="FWD">Forward</option>
+            </select>
+        </div>
 
         <button type="submit">Add Player</button>
     </form>

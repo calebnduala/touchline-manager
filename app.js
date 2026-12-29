@@ -390,8 +390,20 @@ editButton.className = "edit-button";
 
 editButton.addEventListener("click", function() {
     const newName = prompt("Enter new player name:", player.name);
-    const newNumber = Number(prompt("Enter new shirt number:", player.number));
+    if (newName === null) {
+        return;
+    }
+
+    const newNumberInput = prompt("Enter new shirt number:", player.number);
+    if (newNumberInput === null) {
+        return;
+    }
+
+    const newNumber = Number(newNumberInput);
     const newPosition = prompt("Enter new position:", player.position);
+    if (newPosition === null) {
+        return;
+    }
 
     if (!businessLogic.validatePlayerInput(newName, newNumber, players, player.id)) {
         alert("Invalid player information.");

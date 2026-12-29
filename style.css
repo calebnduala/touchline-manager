@@ -101,9 +101,25 @@ main {
     margin-bottom: 12px;
 }
 
-#match-form input {
+.form-field {
     flex: 1;
     min-width: 150px;
+    display: grid;
+    gap: 6px;
+}
+
+.form-field label {
+    color: #aab8ae;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+#match-form .form-field input,
+#player-form .form-field input,
+#player-form .form-field select {
+    width: 100%;
+    min-width: 0;
+    flex: none;
     padding: 13px;
     border-radius: 8px;
     border: 1px solid #2d4033;
@@ -182,17 +198,6 @@ main {
     flex-wrap: wrap;
     gap: 12px;
     margin-bottom: 25px;
-}
-
-#player-form input,
-#player-form select {
-    flex: 1;
-    min-width: 150px;
-    padding: 13px;
-    border-radius: 8px;
-    border: 1px solid #2d4033;
-    background-color: #1b2921;
-    color: white;
 }
 
 #player-form button {
